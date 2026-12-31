@@ -8,7 +8,7 @@ export async function getArticles(): Promise<Article[]> {
   if (!supabase) return [];
   const { data, error } = await supabase.from("articles")
     .select("id,title,excerpt,source_name,source_url,published_at,category,game_name,game_slug,image_url,verified")
-    .eq("status", "published").order("published_at", { ascending: false }).limit(60);
+    .eq("status", "published").eq("verified", true).order("published_at", { ascending: false }).limit(60);
   if (error || !data) return [];
   return data.map((row) => ({
     id: row.id, title: row.title, excerpt: row.excerpt ?? "", sourceName: row.source_name,
