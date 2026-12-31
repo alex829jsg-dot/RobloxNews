@@ -21,7 +21,7 @@ export default function GamePage({ params }: { params: Promise<{ universeId: str
     <header className="detail-top"><Link href="/" className="back-link"><ArrowLeft size={18}/> RobloxNews</Link><span>FICHA DE EXPERIENCIA</span></header>
     {error ? <div className="empty-state">{error}</div> : !game ? <div className="empty-state">Cargando información oficial de Roblox…</div> : <>
       <section className="detail-hero">
-        <div className="detail-icon"><Gamepad2 size={48}/></div>
+        <div className="detail-icon">{game.imageUrl ? <img src={game.imageUrl} alt={game.name}/> : <Gamepad2 size={48}/>}</div>
         <div className="detail-copy"><span className="eyebrow">EXPERIENCIA DE ROBLOX</span><h1>{game.name}</h1><p>Creado por {game.creator}</p><a className="primary-button" href={game.url} target="_blank" rel="noreferrer">Abrir en Roblox <ExternalLink size={15}/></a></div>
       </section>
       <section className="detail-stats">
