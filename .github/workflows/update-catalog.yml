@@ -1,0 +1,42 @@
+name: Refresh Roblox catalog data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/update-catalog.mjs"
+      - ".github/workflows/update-catalog.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-roblox-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch Roblox catalog and official announcements
+        run: node scripts/update-catalog.mjs
+      - name: Commit refreshed data
+        run: |
+          if git diff --quiet -- docs/data; then
+            echo "No catalog changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/catalog.json docs/data/news.json
+          git commit -m "Refresh Roblox catalog and news data"
+          git push
