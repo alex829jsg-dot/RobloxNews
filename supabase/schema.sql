@@ -73,13 +73,15 @@ create table if not exists public.game_codes (
   code text not null,
   reward text not null default '',
   expires_at timestamptz,
-  source_url text not null unique,
+  source_url text not null,
   verified boolean not null default false,
   status text not null default 'draft' check (status in ('draft','published','rejected')),
   created_at timestamptz not null default now()
 );
 
 create index if not exists game_updates_universe_idx on public.game_updates (universe_id, published_at desc);
+alter table public.game_codes drop constraint if exists game_codes_source_url_key;
+create unique index if not exists game_codes_universe_code_idx on public.game_codes (universe_id, code);
 create index if not exists game_codes_universe_idx on public.game_codes (universe_id, created_at desc);
 alter table public.game_updates enable row level security;
 alter table public.game_codes enable row level security;
