@@ -41,9 +41,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ games: await getDetails(ids), source: "Roblox" });
     }
     if (query) {
-      const url = new URL("https://games.roblox.com/v1/games/list");
-      url.searchParams.set("model.keyword", query.slice(0, 80));
-      url.searchParams.set("model.maxRows", "24");
+      const url = new URL("https://games.roblox.com/v1/games/search");
+      url.searchParams.set("keyword", query.slice(0, 80));
+      url.searchParams.set("limit", "24");
+      url.searchParams.set("sortOrder", "Desc");
       const response = await fetch(url, { next: { revalidate: 120 }, headers: { "User-Agent": "RobloxNews/1.0" } });
       if (!response.ok) return NextResponse.json({ games: [], source: "Roblox", error: "La búsqueda de Roblox no está disponible ahora." }, { status: 502 });
       const json = await response.json();
