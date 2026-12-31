@@ -3,7 +3,22 @@
 import { useEffect, useState } from "react";
 import { Bell, BellRing } from "lucide-react";
 
-type Item = { id: string; title: string; excerpt?: string; source?: string };
+type Item = { id: string; title: string; excerpt?: string; source?: string; code?: string; reward?: string };
+
+async function collectCurrentIds() {
+  const response = await fetch("/api/news", { cache: "no-store" });
+  const data = await response.json();
+  const ids = (data.news || []).map((item: Item) => item.id).filter(Boolean);
+  const followed = JSON.parse(localStorage.getItem("rn-followed-games") || "[]") as number[];
+  const content = await Promise.all(followed.slice(0, 30).map(async (id) => {
+    try {
+      const r = await fetch("/api/games/" + id + "/content", { cache: "no-store" });
+      const d = await r.json();
+      return [...(d.updates || []), ...(d.codes || [])].map((item: Item) => item.id).filter(Boolean);
+    } catch { return []; }
+  }));
+  return ids.concat(content.flat());
+}
 
 export default function NotificationToggle() {
   const [enabled, setEnabled] = useState(false);
@@ -19,15 +34,23 @@ export default function NotificationToggle() {
     const poll = async () => {
       try {
         const response = await fetch("/api/news", { cache: "no-store" });
-        if (!response.ok) return;
         const data = await response.json();
         const items = (data.news || []) as Item[];
+        const followed = JSON.parse(localStorage.getItem("rn-followed-games") || "[]") as number[];
+        const gameItems = await Promise.all(followed.slice(0, 30).map(async (id) => {
+          try {
+            const r = await fetch("/api/games/" + id + "/content", { cache: "no-store" });
+            const d = await r.json();
+            return [...(d.updates || []), ...(d.codes || [])] as Item[];
+          } catch { return []; }
+        }));
+        const all = items.concat(gameItems.flat());
         const seen = new Set<string>(JSON.parse(localStorage.getItem("rn-seen-news") || "[]"));
-        const fresh = items.filter((item) => item.id && !seen.has(item.id));
-        for (const item of fresh.slice(0, 3)) {
-          new Notification(item.title, { body: item.excerpt || item.source || "Nueva noticia oficial de Roblox." });
+        const fresh = all.filter((item) => item.id && !seen.has(item.id));
+        for (const item of fresh.slice(0, 4)) {
+          new Notification(item.title || ("Código nuevo: " + item.code), { body: item.excerpt || item.reward || item.source || "Nueva información verificada de Roblox." });
         }
-        localStorage.setItem("rn-seen-news", JSON.stringify(items.map((item) => item.id).filter(Boolean)));
+        localStorage.setItem("rn-seen-news", JSON.stringify(all.map((item) => item.id).filter(Boolean)));
       } catch { /* Notifications are best-effort; the page remains usable offline. */ }
     };
     const timer = window.setInterval(poll, 300000);
@@ -44,12 +67,12 @@ export default function NotificationToggle() {
     const permission = await Notification.requestPermission();
     const active = permission === "granted";
     if (active) {
-      try { const response = await fetch("/api/news", { cache: "no-store" }); const data = await response.json(); localStorage.setItem("rn-seen-news", JSON.stringify((data.news || []).map((item: Item) => item.id).filter(Boolean))); } catch { /* The next poll will retry. */ }
+      try { localStorage.setItem("rn-seen-news", JSON.stringify(await collectCurrentIds())); } catch { /* The next poll will retry. */ }
     }
     setEnabled(active);
     localStorage.setItem("rn-notifications", active ? "on" : "off");
-    if (active) new Notification("RobloxNews", { body: "Recibirás avisos cuando detectemos nuevas noticias oficiales." });
+    if (active) new Notification("RobloxNews", { body: "Recibirás avisos de novedades oficiales y contenido verificado de los juegos que sigues." });
   }
 
-  return <button className={enabled ? "bell-button alert-on" : "bell-button"} onClick={toggle} aria-label={supported ? (enabled ? "Desactivar alertas" : "Activar alertas") : "Notificaciones no compatibles"} title={supported ? (enabled ? "Alertas activadas" : "Activar alertas") : "Notificaciones no compatibles"}><>{enabled ? <BellRing size={18}/> : <Bell size={18}/>}</></button>;
+  return <button className={enabled ? "bell-button alert-on" : "bell-button"} onClick={toggle} aria-label={supported ? (enabled ? "Desactivar alertas" : "Activar alertas") : "Notificaciones no compatibles"} title={supported ? (enabled ? "Alertas activadas" : "Activar alertas") : "Notificaciones no compatibles"}>{enabled ? <BellRing size={18}/> : <Bell size={18}/>}</button>;
 }
