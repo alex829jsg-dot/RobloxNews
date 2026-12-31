@@ -20,14 +20,13 @@ export async function getArticles(): Promise<Article[]> {
 
 export async function ingestTrustedFeeds() {
   if (!supabase) throw new Error("Supabase no está configurado. Añade NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.");
-  const { NEWS_SOURCES } = await import("@/lib/sources");
   const { data: storedSources, error: sourceError } = await supabase.from("news_sources")
     .select("name,feed_url,category,game_name,game_slug,trusted,active").eq("active", true);
   if (sourceError) throw new Error("No se pudo leer news_sources. Ejecuta supabase/schema.sql: " + sourceError.message);
-  const sources = storedSources?.length ? storedSources.map((row) => ({
+  const sources = (storedSources || []).map((row) => ({
     name: row.name, feedUrl: row.feed_url, category: row.category, gameName: row.game_name,
     gameSlug: row.game_slug, trusted: row.trusted
-  })) : NEWS_SOURCES;
+  }));
   let inserted = 0;
   const errors: string[] = [];
   for (const source of sources) {
