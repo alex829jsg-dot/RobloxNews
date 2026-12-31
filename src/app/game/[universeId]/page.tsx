@@ -2,13 +2,24 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Gamepad2, Heart, Users, Eye, Bell, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Gamepad2, Heart, Users, Eye, Bell, CheckCircle2, Heart } from "lucide-react";
 import type { RobloxGame } from "@/lib/roblox";
 
 export default function GamePage({ params }: { params: Promise<{ universeId: string }> }) {
   const { universeId } = use(params);
   const [game, setGame] = useState<RobloxGame | null>(null);
   const [error, setError] = useState("");
+  const [followed, setFollowed] = useState(false);
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("rn-followed-games") || "[]") as number[];
+    setFollowed(saved.includes(Number(universeId)));
+  }, [universeId]);
+  function toggleFollow() {
+    const saved = JSON.parse(localStorage.getItem("rn-followed-games") || "[]") as number[];
+    const next = followed ? saved.filter((id) => id !== Number(universeId)) : [...new Set([...saved, Number(universeId)])];
+    localStorage.setItem("rn-followed-games", JSON.stringify(next));
+    setFollowed(!followed);
+  }
   useEffect(() => {
     fetch(`/api/games/${universeId}`).then(async (r) => {
       const data = await r.json();
@@ -22,7 +33,7 @@ export default function GamePage({ params }: { params: Promise<{ universeId: str
     {error ? <div className="empty-state">{error}</div> : !game ? <div className="empty-state">Cargando información oficial de Roblox…</div> : <>
       <section className="detail-hero">
         <div className="detail-icon">{game.imageUrl ? <img src={game.imageUrl} alt={game.name}/> : <Gamepad2 size={48}/>}</div>
-        <div className="detail-copy"><span className="eyebrow">EXPERIENCIA DE ROBLOX</span><h1>{game.name}</h1><p>Creado por {game.creator}</p><a className="primary-button" href={game.url} target="_blank" rel="noreferrer">Abrir en Roblox <ExternalLink size={15}/></a></div>
+        <div className="detail-copy"><span className="eyebrow">EXPERIENCIA DE ROBLOX</span><h1>{game.name}</h1><p>Creado por {game.creator}</p><div className="detail-actions"><a className="primary-button" href={game.url} target="_blank" rel="noreferrer">Abrir en Roblox <ExternalLink size={15}/></a><button className={followed ? "follow-button followed" : "follow-button"} onClick={toggleFollow}><Heart size={15} fill={followed ? "currentColor" : "none"}/>{followed ? "Siguiendo" : "Seguir juego"}</button></div></div>
       </section>
       <section className="detail-stats">
         <div><Users/><strong>{game.playing.toLocaleString("es")}</strong><span>Jugando ahora</span></div>
