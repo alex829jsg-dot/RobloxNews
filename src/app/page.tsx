@@ -61,6 +61,7 @@ export default function HomePage() {
     </section>
 
     <section className="integrity-strip" id="about"><ShieldCheck size={22}/><div><strong>Sin noticias inventadas ni códigos falsos.</strong><p>Mostramos el origen de la información. Los anuncios de cada experiencia se incorporarán cuando exista una fuente pública y verificable.</p></div></section>
+    <nav className="mobile-bottom-nav"><Link href="/">Inicio</Link><Link href="/following">Siguiendo</Link><a href="#news">Noticias</a><Link href="/admin">Panel</Link></nav>
     <footer className="portal-footer"><Link href="/" className="portal-brand"><span className="brand-symbol"><Gamepad2 size={18}/></span><span>ROBLOX<span>NEWS</span></span></Link><span>Proyecto independiente · No afiliado a Roblox Corporation.</span><span>© {new Date().getFullYear()} RobloxNews</span><Link href="/admin">Administración</Link></footer>
   </main>;
 }
