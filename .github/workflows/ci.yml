@@ -20,5 +20,11 @@ jobs:
         run: npm install
       - name: Type check
         run: npm run typecheck
-      - name: Build
-        run: npm run build
+      - name: Validate static GitHub Pages site
+        run: |
+          test -f docs/index.html
+          test -f docs/assets/style.css
+          test -f docs/assets/app.js
+          node --check docs/assets/app.js
+          grep -q 'assets/style.css' docs/index.html
+          grep -q 'assets/app.js' docs/index.html
