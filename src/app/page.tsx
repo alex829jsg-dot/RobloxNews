@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, Bell, Gamepad2, ArrowUpRight, ExternalLink, RefreshCw, ShieldCheck, Globe2, Sparkles, ChevronRight } from "lucide-react";
+import { Search, Gamepad2, ArrowUpRight, ExternalLink, RefreshCw, ShieldCheck, Globe2, Sparkles, ChevronRight } from "lucide-react";
+import NotificationToggle from "@/components/NotificationToggle";
 import type { RobloxGame } from "@/lib/roblox";
 
 type NewsItem = { id: string; title: string; excerpt: string; url: string; date: string | null; source: string; category: string };
@@ -14,7 +15,6 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
-  const [active, setActive] = useState("Descubrir");
 
   async function loadGames(term = "") {
     term ? setSearching(true) : setLoading(true);
@@ -38,8 +38,8 @@ export default function HomePage() {
   return <main className="portal-shell">
     <header className="portal-header">
       <Link href="/" className="portal-brand"><span className="brand-symbol"><Gamepad2 size={21}/></span><span>ROBLOX<span>NEWS</span></span></Link>
-      <nav className="portal-nav"><a className="current" href="#games">Descubrir</a><a href="#news">Noticias</a><Link href="/following">Siguiendo</Link><a href="#about">Fuentes</a></nav>
-      <div className="header-right"><span className="live-indicator"><i/> DATOS EN VIVO</span><Link className="bell-button" href="/following" aria-label="Juegos que sigues"><Bell size={18}/></Link></div>
+      <nav className="portal-nav"><a className="current" href="#games">Descubrir</a><a href="#news">Noticias</a><Link href="/following">Siguiendo</Link><a href="#about">Fuentes</a><Link href="/admin">Admin</Link></nav>
+      <div className="header-right"><span className="live-indicator"><i/> DATOS EN VIVO</span><NotificationToggle/></div>
     </header>
 
     <section className="portal-hero">
@@ -61,6 +61,6 @@ export default function HomePage() {
     </section>
 
     <section className="integrity-strip" id="about"><ShieldCheck size={22}/><div><strong>Sin noticias inventadas ni códigos falsos.</strong><p>Mostramos el origen de la información. Los anuncios de cada experiencia se incorporarán cuando exista una fuente pública y verificable.</p></div></section>
-    <footer className="portal-footer"><Link href="/" className="portal-brand"><span className="brand-symbol"><Gamepad2 size={18}/></span><span>ROBLOX<span>NEWS</span></span></Link><span>Proyecto independiente · No afiliado a Roblox Corporation.</span><span>© {new Date().getFullYear()} RobloxNews</span></footer>
+    <footer className="portal-footer"><Link href="/" className="portal-brand"><span className="brand-symbol"><Gamepad2 size={18}/></span><span>ROBLOX<span>NEWS</span></span></Link><span>Proyecto independiente · No afiliado a Roblox Corporation.</span><span>© {new Date().getFullYear()} RobloxNews</span><Link href="/admin">Administración</Link></footer>
   </main>;
 }
