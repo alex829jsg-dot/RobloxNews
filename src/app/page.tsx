@@ -38,8 +38,8 @@ export default function HomePage() {
   return <main className="portal-shell">
     <header className="portal-header">
       <Link href="/" className="portal-brand"><span className="brand-symbol"><Gamepad2 size={21}/></span><span>ROBLOX<span>NEWS</span></span></Link>
-      <nav className="portal-nav"><button className={active==="Descubrir"?"current":""} onClick={()=>setActive("Descubrir")}>Descubrir</button><a href="#news">Noticias</a><a href="#about">Fuentes</a></nav>
-      <div className="header-right"><span className="live-indicator"><i/> DATOS EN VIVO</span><button className="bell-button" aria-label="Alertas"><Bell size={18}/></button></div>
+      <nav className="portal-nav"><a className="current" href="#games">Descubrir</a><a href="#news">Noticias</a><Link href="/following">Siguiendo</Link><a href="#about">Fuentes</a></nav>
+      <div className="header-right"><span className="live-indicator"><i/> DATOS EN VIVO</span><Link className="bell-button" href="/following" aria-label="Juegos que sigues"><Bell size={18}/></Link></div>
     </header>
 
     <section className="portal-hero">
