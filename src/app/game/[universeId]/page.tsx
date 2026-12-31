@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Gamepad2, Heart, Users, Eye, Bell, CheckCircle2, Copy } from "lucide-react";
+import { ArrowLeft, ExternalLink, Gamepad2, Heart, Users, Eye, CheckCircle2, Copy } from "lucide-react";
 import type { RobloxGame } from "@/lib/roblox";
 
 export default function GamePage({ params }: { params: Promise<{ universeId: string }> }) {
