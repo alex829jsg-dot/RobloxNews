@@ -3,6 +3,22 @@ import { FEATURED_UNIVERSES, normalizeRobloxGame } from "@/lib/roblox";
 
 export const revalidate = 300;
 
+async function addThumbnails(games: ReturnType<typeof normalizeRobloxGame>[]) {
+  if (!games.length) return games;
+  try {
+    const url = new URL("https://thumbnails.roblox.com/v1/games/icons");
+    url.searchParams.set("universeIds", games.map((game) => game.id).join(","));
+    url.searchParams.set("size", "150x150");
+    url.searchParams.set("format", "Png");
+    url.searchParams.set("isCircular", "false");
+    const response = await fetch(url, { next: { revalidate: 900 } });
+    if (!response.ok) return games;
+    const json = await response.json();
+    const images = new Map<number, string>((json.data || []).filter((item: any) => item.state === "Completed" && item.imageUrl).map((item: any) => [Number(item.targetId), String(item.imageUrl)]));
+    return games.map((game) => ({ ...game, imageUrl: images.get(game.id) || game.imageUrl }));
+  } catch { return games; }
+}
+
 async function getDetails(ids: number[]) {
   const response = await fetch(`https://games.roblox.com/v1/games?universeIds=${ids.join(",")}`, {
     next: { revalidate: 300 },
@@ -10,7 +26,8 @@ async function getDetails(ids: number[]) {
   });
   if (!response.ok) throw new Error(`Roblox games API returned ${response.status}`);
   const json = await response.json();
-  return Array.isArray(json.data) ? json.data.map(normalizeRobloxGame) : [];
+  const games = Array.isArray(json.data) ? json.data.map(normalizeRobloxGame) : [];
+  return addThumbnails(games);
 }
 
 export async function GET(request: Request) {
@@ -25,7 +42,8 @@ export async function GET(request: Request) {
       if (!response.ok) return NextResponse.json({ games: [], source: "Roblox", error: "La búsqueda de Roblox no está disponible ahora." }, { status: 502 });
       const json = await response.json();
       const rows = Array.isArray(json.games) ? json.games : Array.isArray(json.data) ? json.data : [];
-      return NextResponse.json({ games: rows.map(normalizeRobloxGame).filter((game: {id:number}) => game.id), source: "Roblox" });
+      const games = rows.map(normalizeRobloxGame).filter((game: {id:number}) => game.id);
+      return NextResponse.json({ games: await addThumbnails(games), source: "Roblox" });
     }
     const games = await getDetails(FEATURED_UNIVERSES.map((game) => game.id));
     return NextResponse.json({ games, source: "Roblox" });
