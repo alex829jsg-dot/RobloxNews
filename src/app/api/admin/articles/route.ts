@@ -14,7 +14,7 @@ export async function PATCH(request:Request) {
  if(!supabase)return NextResponse.json({error:"Supabase no está configurado."},{status:503});
  const b=await request.json().catch(()=>({}));
  if(typeof b.id!=="string"||!["published","draft","rejected"].includes(b.status))return NextResponse.json({error:"Estado no válido."},{status:400});
- const {data,error}=await supabase.from("articles").update({status:b.status}).eq("id",b.id).select().single();
+ const {data,error}=await supabase.from("articles").update({status:b.status,verified:b.status==="published"}).eq("id",b.id).select().single();
  if(error)return NextResponse.json({error:error.message},{status:500});
  return NextResponse.json({article:data});
 }
