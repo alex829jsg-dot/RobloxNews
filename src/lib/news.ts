@@ -4,7 +4,7 @@ import type { Article } from "@/lib/types";
 
 const parser = new Parser({ timeout: 12000, headers: { "User-Agent": "RobloxNews/1.0 (+news aggregator)" } });
 
-const fallback: Article[] = [
+const fallback: Article[] = [];
   {
     id: "welcome-1",
     title: "RobloxNews ya está preparado para seguir las novedades",
@@ -20,7 +20,7 @@ const fallback: Article[] = [
 ];
 
 export async function getArticles(): Promise<Article[]> {
-  if (!supabase) return fallback;
+  if (!supabase) return [];
   const { data, error } = await supabase
     .from("articles")
     .select("id,title,excerpt,source_name,source_url,published_at,category,game_name,game_slug,image_url,verified")
