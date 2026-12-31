@@ -12,7 +12,18 @@ export async function GET(_request: Request, context: { params: Promise<{ univer
     const json = await response.json();
     const raw = json.data?.[0];
     if (!raw) return NextResponse.json({ error: "No se encontró la experiencia." }, { status: 404 });
-    return NextResponse.json({ game: normalizeRobloxGame(raw), source: "Roblox" });
+    const game = normalizeRobloxGame(raw);
+    try {
+      const imageUrl = new URL("https://thumbnails.roblox.com/v1/games/icons");
+      imageUrl.searchParams.set("universeIds", universeId);
+      imageUrl.searchParams.set("size", "420x420");
+      imageUrl.searchParams.set("format", "Png");
+      imageUrl.searchParams.set("isCircular", "false");
+      const imageResponse = await fetch(imageUrl, { next: { revalidate: 900 } });
+      const imageJson = imageResponse.ok ? await imageResponse.json() : null;
+      game.imageUrl = imageJson?.data?.[0]?.imageUrl || game.imageUrl;
+    } catch { /* Thumbnail is optional; retain metadata. */ }
+    return NextResponse.json({ game, source: "Roblox" });
   } catch {
     return NextResponse.json({ error: "No se pudo conectar con Roblox." }, { status: 502 });
   }
