@@ -2,6 +2,10 @@
 
 Independent Spanish-first Roblox experience discovery and news portal. Not affiliated with Roblox Corporation.
 
+## Quality checks
+
+GitHub Actions runs dependency installation, TypeScript type-checking, and a production Next.js build on pushes to `main` and pull requests.
+
 ## Implemented
 - Responsive mobile-first home and individual experience pages.
 - Live Roblox experience metadata, player counts, visits and thumbnails through public Roblox endpoints.
