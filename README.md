@@ -1,27 +1,50 @@
 # RobloxNews
 
-RobloxNews is a Spanish-first independent portal for discovering Roblox experiences and following official Roblox platform announcements.
+Independent Spanish-first Roblox experience discovery and news portal. Not affiliated with Roblox Corporation.
 
-## Current implementation
-- Responsive game discovery portal.
-- Game metadata queried live from Roblox public games endpoints.
-- Search endpoint for Roblox experiences.
-- Individual experience pages with live player, visit and favorite metrics where Roblox exposes them.
-- Official Roblox Developer Forum RSS announcements/releases feed.
-- Source links and explicit editorial note: game-specific codes and patch notes are not invented.
-- Next.js 15, TypeScript and lucide-react.
+## Implemented
+- Responsive mobile-first home and individual experience pages.
+- Live Roblox experience metadata, player counts, visits and thumbnails through public Roblox endpoints.
+- Experience search and personal followed-games list (stored locally in the visitor's browser).
+- Official Roblox Developer Forum announcements/releases feed.
+- Browser notifications for new official platform-feed items while the site is open in a browser that has granted notification permission.
+- Supabase-backed article, source, game update and promo-code storage.
+- Admin panel at `/admin`: source registry, source trust/activation, feed ingestion, article moderation, and manual review of game patch notes/codes.
+- Unverified sources and manually entered game content are saved as drafts. Only verified/published content is displayed publicly.
+- Scheduled ingestion route at `/api/cron/ingest` protected by `CRON_SECRET`.
 
-## Run locally
-```bash
-npm install
-npm run dev
-```
+## Local setup
+1. Install Node.js 20 or newer.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and fill in the values.
+4. Create a Supabase project and run the full `supabase/schema.sql` in the Supabase SQL Editor.
+5. Run `npm run dev`.
 
-## Data sources
-- Roblox public Games API: `games.roblox.com/v1/games`
-- Roblox Developer Forum RSS: `devforum.roblox.com/c/updates/announcements/36.rss` and `/c/updates/releases/14.rss`
+## Environment variables
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase project URL.
+- `SUPABASE_SERVICE_ROLE_KEY`: server-only Supabase service role/secret key. Never expose it in browser code or a `NEXT_PUBLIC_` variable.
+- `ADMIN_SECRET`: long random password for the `/admin` API.
+- `CRON_SECRET`: separate long random value used to authorize the scheduled ingestion route.
 
-Roblox Open Cloud is intended for creator-authorized resources and requires API keys/OAuth for supported endpoints. Do not put creator secrets in the browser. Public platform announcements are not the same as per-experience patch notes.
+Set all four variables in the hosting provider's server environment. Redeploy after changing them.
 
-## Important coverage limitation
-There is no universal public feed that provides every experience's patch notes, event calendar, and redeemable codes. Add a game-specific source only after verifying that it is published or controlled by that experience's creator. Unverified community claims should remain unpublished or clearly labeled pending review.
+## Vercel scheduled ingestion
+The repository includes `vercel.json` with a daily cron schedule. Vercel sends `Authorization: Bearer $CRON_SECRET` to the route. The admin panel also supports manual ingestion.
+
+## Editorial workflow
+- The seeded Roblox DevForum feeds are marked trusted.
+- New feeds are added as unverified. Their entries are stored as drafts until an administrator verifies the source.
+- Game patch notes and redeemable codes must be entered with an HTTPS source link, then reviewed and published by an administrator.
+- Do not invent game codes, patch notes, events or claims.
+
+## Coverage limits
+Roblox does not expose a universal public feed for every experience's patch notes, event calendar and codes. The game directory/search uses Roblox's public experience endpoints, but per-game news coverage depends on finding a creator-controlled or otherwise authoritative feed. Browser notifications are not server push: the browser must have the site open and permission granted. Following is currently browser-local, not synced between devices.
+
+## Useful routes
+- `/` home and game discovery
+- `/following` followed experiences
+- `/game/[universeId]` experience details and verified content
+- `/admin` administration
+- `/api/games` experience search/list
+- `/api/news` approved articles or live official RSS fallback
+- `/api/cron/ingest` protected scheduled ingestion
