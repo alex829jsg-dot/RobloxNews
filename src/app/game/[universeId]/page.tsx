@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Gamepad2, Heart, Users, Eye, Bell, CheckCircle2, Heart } from "lucide-react";
+import { ArrowLeft, ExternalLink, Gamepad2, Heart, Users, Eye, Bell, CheckCircle2, Copy } from "lucide-react";
 import type { RobloxGame } from "@/lib/roblox";
 
 export default function GamePage({ params }: { params: Promise<{ universeId: string }> }) {
@@ -10,6 +10,8 @@ export default function GamePage({ params }: { params: Promise<{ universeId: str
   const [game, setGame] = useState<RobloxGame | null>(null);
   const [error, setError] = useState("");
   const [followed, setFollowed] = useState(false);
+  const [updates, setUpdates] = useState<Array<{id:string;title:string;summary:string;source_url:string;published_at:string}>>([]);
+  const [codes, setCodes] = useState<Array<{id:string;code:string;reward:string;expires_at:string|null;source_url:string}>>([]);
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("rn-followed-games") || "[]") as number[];
     setFollowed(saved.includes(Number(universeId)));
@@ -41,7 +43,8 @@ export default function GamePage({ params }: { params: Promise<{ universeId: str
         <div><Heart/><strong>{game.favoritedCount.toLocaleString("es")}</strong><span>Favoritos</span></div>
       </section>
       <section className="detail-section"><div className="eyebrow">INFORMACIÓN</div><h2>Sobre esta experiencia</h2><p>{game.description || "Roblox no ha proporcionado una descripción pública para esta experiencia."}</p><p className="source-note"><CheckCircle2 size={15}/> Datos consultados desde la API pública de Roblox.</p></section>
-      <section className="detail-section notice-section"><Bell/><div><h2>Actualizaciones y códigos</h2><p>Esta ficha no muestra códigos ni parches inventados. Añadiremos información específica cuando encontremos una fuente pública y verificable del creador del juego.</p></div></section>
+      <section className="detail-section"><div className="eyebrow">INFORMACIÓN VERIFICADA</div><h2>Notas de actualización</h2>{updates.length ? <div className="game-content-list">{updates.map(item=><article className="game-content-card" key={item.id}><h3>{item.title}</h3><p>{item.summary}</p><small>{new Date(item.published_at).toLocaleDateString("es")}</small><a href={item.source_url} target="_blank" rel="noreferrer">Fuente original <ExternalLink size={12}/></a></article>)}</div> : <p>Aún no hay notas de parche verificadas para esta experiencia.</p>}</section>
+      <section className="detail-section"><div className="eyebrow">CÓDIGOS PROMOCIONALES</div><h2>Códigos activos</h2>{codes.length ? <div className="game-content-list">{codes.map(item=><article className="game-code-card" key={item.id}><div><strong>{item.code}</strong><p>{item.reward || "Recompensa no especificada"}</p>{item.expires_at&&<small>Expira: {new Date(item.expires_at).toLocaleDateString("es")}</small>}</div><button onClick={()=>navigator.clipboard.writeText(item.code)}><Copy size={14}/> Copiar</button><a href={item.source_url} target="_blank" rel="noreferrer">Fuente</a></article>)}</div> : <p>No hay códigos verificados disponibles actualmente. No publicamos códigos sin confirmar su origen.</p>}</section>
     </>}
   </main>;
 }
