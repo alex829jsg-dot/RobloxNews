@@ -44,6 +44,28 @@ The repository includes `vercel.json` with a daily cron schedule. Vercel sends `
 ## Coverage limits
 Roblox does not expose a universal public feed for every experience's patch notes, event calendar and codes. The game directory/search uses Roblox's public experience endpoints, but per-game news coverage depends on finding a creator-controlled or otherwise authoritative feed. Browser notifications are not server push: the browser must have the site open and permission granted. Following is currently browser-local, not synced between devices.
 
+## Free deployment with Cloudflare Workers
+
+RobloxNews is a full-stack Next.js application. Do not publish it as a static-only GitHub Pages site: its API routes and server-side features require a runtime.
+
+The repository is prepared for Cloudflare Workers using the OpenNext adapter:
+- Worker config: `wrangler.jsonc`
+- OpenNext config: `open-next.config.ts`
+- Local preview: `npm run preview`
+- Deploy from a trusted terminal after Cloudflare login: `npm run deploy`
+
+### Connect GitHub and publish
+
+1. Sign in to Cloudflare with an adult's help where required by the service's age and account rules.
+2. Open the Cloudflare dashboard and choose Workers & Pages, then create a Worker from the GitHub repository `alex829jsg-dot/RobloxNews`.
+3. Select the `main` branch and configure the build using the OpenNext/Workers instructions. The Worker name is `robloxnews`; if that name is unavailable, choose another unique name.
+4. Add the server environment variables in the Cloudflare Worker settings. Use the names in `.env.example`; never commit secret values to GitHub.
+5. Deploy, then open the generated `*.workers.dev` address.
+
+Cloudflare's free tier has usage limits; free hosting is not unlimited. Supabase must also be configured separately for persistent news, sources, moderation and admin features. Until its credentials and schema are configured, those database-backed features will not be fully operational.
+
+Official deployment guide: https://opennext.js.org/cloudflare/get-started
+
 ## Useful routes
 - `/` home and game discovery
 - `/following` followed experiences
