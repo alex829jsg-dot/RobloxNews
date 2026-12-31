@@ -34,6 +34,12 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q")?.trim();
   try {
+    const idsParam = searchParams.get("ids");
+    if (idsParam) {
+      const ids = idsParam.split(",").map(Number).filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, 50);
+      if (!ids.length) return NextResponse.json({ games: [], source: "Roblox" });
+      return NextResponse.json({ games: await getDetails(ids), source: "Roblox" });
+    }
     if (query) {
       const url = new URL("https://games.roblox.com/v1/games/list");
       url.searchParams.set("model.keyword", query.slice(0, 80));
