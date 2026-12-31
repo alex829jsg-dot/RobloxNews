@@ -1,86 +1,66 @@
 "use client";
 
-import { useState } from "react";
-import { Bell, Check, ChevronRight, CircleUserRound, Copy, Gamepad2, Heart, House, Menu, Search, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Search, Bell, Gamepad2, ArrowUpRight, ExternalLink, RefreshCw, ShieldCheck, Globe2, Sparkles, ChevronRight } from "lucide-react";
+import type { RobloxGame } from "@/lib/roblox";
 
-type Tab = "Resumen" | "Notas del parche" | "Códigos activos" | "Historial";
-const codes = [
-  { code: "WINTER2026", detail: "Canjea ahora por 200 monedas de invierno", expiry: "Expira en 4 días" },
-  { code: "ICEPET", detail: "Recompensa especial de temporada", expiry: "Expira en 10 días" }
-];
-const alerts = [
-  { game: "Adopt Me!", title: "¡Actualización v3.8 disponible!", detail: "Festival de Invierno · Nuevas mascotas y minijuegos", time: "hace 5 min", kind: "new", emoji: "🐶" },
-  { game: "Adopt Me!", title: "Nuevo código activo: WINTER2026", detail: "Canjea ahora por 200 monedas de invierno", time: "hace 24 min", kind: "code", emoji: "🎁" },
-  { game: "Blox Fruits", title: "Mantenimiento programado v21.1", detail: "Los servidores recibirán mantenimiento", time: "hace 2 h", kind: "maintenance", emoji: "⚔️" },
-  { game: "Adopt Me!", title: "Notas del parche v3.7.2", detail: "Ajustes y correcciones de la última versión", time: "hace 1 día", kind: "patch", emoji: "🐾" }
-];
+type NewsItem = { id: string; title: string; excerpt: string; url: string; date: string | null; source: string; category: string };
 
 export default function HomePage() {
-  const [tab, setTab] = useState<Tab>("Notas del parche");
-  const [following, setFollowing] = useState(true);
-  const [prefs, setPrefs] = useState([true, true, true]);
-  const [copied, setCopied] = useState("");
-  const [mobileSection, setMobileSection] = useState("Alertas");
+  const [games, setGames] = useState<RobloxGame[]>([]);
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState("");
+  const [active, setActive] = useState("Descubrir");
 
-  async function copyCode(code: string) {
-    try { await navigator.clipboard.writeText(code); setCopied(code); window.setTimeout(() => setCopied(""), 1800); }
-    catch { setCopied(""); }
+  async function loadGames(term = "") {
+    term ? setSearching(true) : setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/games${term ? `?q=${encodeURIComponent(term)}` : ""}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudieron cargar los juegos.");
+      setGames(data.games || []);
+    } catch (e) { setError(e instanceof Error ? e.message : "Error al consultar Roblox."); setGames([]); }
+    finally { setLoading(false); setSearching(false); }
   }
 
-  return (
-    <main className="reference-app">
-      <header className="browser-bar">
-        <div className="browser-dots"><i/><i/><i/></div>
-        <div className="browser-address"><ShieldCheck size={13}/> roblox-updates.com/game/adopt-me</div>
-        <div className="browser-actions"><Search size={16}/><Menu size={17}/></div>
-      </header>
+  useEffect(() => {
+    loadGames();
+    fetch("/api/news").then(r => r.json()).then(d => setNews(d.news || [])).catch(() => setNews([]));
+  }, []);
 
-      <section className="game-header">
-        <div className="game-identity">
-          <div className="game-cover" aria-label="Adopt Me game artwork"><span>🏡</span><b>🐶 🐧 🐻</b></div>
-          <div className="game-title-wrap"><h1>Adopt Me!</h1><p>4.2M seguidores</p><span className="online"><i/> Activo</span></div>
-        </div>
-        <button className={following ? "follow-button is-following" : "follow-button"} onClick={() => setFollowing(!following)}>
-          <Bell size={15}/>{following ? "Alertas activadas" : "Activar alertas"}
-        </button>
-      </section>
+  function submitSearch(e: React.FormEvent) { e.preventDefault(); loadGames(query.trim()); }
 
-      <nav className="desktop-tabs" aria-label="Secciones del juego">
-        {(["Resumen", "Notas del parche", "Códigos activos", "Historial"] as Tab[]).map(item =>
-          <button key={item} className={tab === item ? "selected" : ""} onClick={() => setTab(item)}>{item}</button>
-        )}
-      </nav>
+  return <main className="portal-shell">
+    <header className="portal-header">
+      <Link href="/" className="portal-brand"><span className="brand-symbol"><Gamepad2 size={21}/></span><span>ROBLOX<span>NEWS</span></span></Link>
+      <nav className="portal-nav"><button className={active==="Descubrir"?"current":""} onClick={()=>setActive("Descubrir")}>Descubrir</button><a href="#news">Noticias</a><a href="#about">Fuentes</a></nav>
+      <div className="header-right"><span className="live-indicator"><i/> DATOS EN VIVO</span><button className="bell-button" aria-label="Alertas"><Bell size={18}/></button></div>
+    </header>
 
-      <div className="desktop-content">
-        <section className="primary-panel">
-          {tab === "Notas del parche" && <>
-            <div className="panel-title"><h2>Actualización v3.8 — Festival de Invierno</h2><span className="new-label">NUEVO</span></div>
-            <div className="patch-group"><h3>Añadido</h3><ul><li>Nuevo minijuego de patinaje sobre hielo en el lago</li><li>4 nuevas mascotas de invierno (Pingüino de escarcha, Oso polar)</li><li>Decoración festiva y accesorios invernales en la tienda</li></ul></div>
-            <div className="patch-group"><h3>Ajustes</h3><ul><li>Balance de recompensas de misiones diarias (+15%)</li><li>Optimización de rendimiento en servidores grandes</li></ul></div>
-            <div className="patch-group"><h3>Correcciones</h3><ul><li>Solucionado el error de colisión en el puente del pueblo</li><li>Corregido el retraso en la interfaz de comercio</li></ul></div>
-          </>}
-          {tab === "Resumen" && <><h2>Resumen de Adopt Me!</h2><p className="panel-description">Sigue las novedades, eventos, códigos y cambios publicados para esta experiencia.</p><div className="summary-grid"><div><strong>4.2M</strong><span>Seguidores</span></div><div><strong className="green-text">Activo</strong><span>Estado</span></div><div><strong>v3.8</strong><span>Última versión</span></div></div><h3>Última novedad</h3><p>Festival de Invierno: nuevas mascotas, minijuegos y contenido de temporada.</p></>}
-          {tab === "Códigos activos" && <><h2>Códigos activos</h2><p className="panel-description">Códigos compartidos por fuentes verificadas. Comprueba su vigencia antes de canjearlos.</p>{codes.map(c=><div className="large-code" key={c.code}><div><strong>{c.code}</strong><small>{c.detail} · {c.expiry}</small></div><button onClick={()=>copyCode(c.code)} aria-label={"Copiar "+c.code}>{copied===c.code?<Check size={17}/>:<Copy size={17}/>}</button></div>)}</>}
-          {tab === "Historial" && <><h2>Historial de actualizaciones</h2><div className="history-item"><b>v3.8 — Festival de Invierno</b><span>Hoy · Actualización</span></div><div className="history-item"><b>v3.7.2 — Ajustes y correcciones</b><span>Hace 1 día · Parche</span></div><div className="history-item"><b>Evento de temporada</b><span>Hace 1 semana · Evento</span></div></>}
-        </section>
-
-        <aside className="right-rail">
-          <section className="side-panel"><h2>Códigos activos</h2>{codes.map(c=><div className="code-row" key={c.code}><div><strong>{c.code}</strong><small>{c.expiry}</small></div><button onClick={()=>copyCode(c.code)} aria-label={"Copiar "+c.code}>{copied===c.code?<Check size={15}/>:<Copy size={15}/>}</button></div>)}</section>
-          <section className="side-panel preferences"><h2>Recibir aviso por</h2>{["Nuevas versiones","Códigos promocionales","Eventos especiales"].map((p,i)=><label key={p}><input type="checkbox" checked={prefs[i]} onChange={e=>setPrefs(old=>old.map((v,j)=>j===i?e.target.checked:v))}/>{p}</label>)}</section>
-        </aside>
+    <section className="portal-hero">
+      <div className="hero-content"><div className="eyebrow"><Sparkles size={14}/> EL UNIVERSO ROBLOX, EN UN SOLO LUGAR</div><h1>Descubre. Sigue.<br/><span>Mantente al día.</span></h1><p>Explora experiencias reales de Roblox y consulta novedades procedentes de fuentes oficiales y verificables.</p>
+        <form className="game-search" onSubmit={submitSearch}><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar juegos de Roblox…" aria-label="Buscar juegos"/><button type="submit" disabled={searching}>{searching?"Buscando…":"Buscar"}</button></form>
+        <div className="hero-trust"><ShieldCheck size={15}/> Información vinculada a sus fuentes originales</div>
       </div>
+      <div className="hero-decoration" aria-hidden="true"><div className="deco-ring ring-one"/><div className="deco-ring ring-two"/><div className="deco-cube"><Gamepad2 size={88}/></div><div className="deco-chip chip-one">GAME DISCOVERY</div><div className="deco-chip chip-two"><Globe2 size={13}/> ROBLOX DATA</div></div>
+    </section>
 
-      <section className="mobile-alerts">
-        <div className="mobile-heading"><h2>{mobileSection}</h2><Bell size={19}/></div>
-        <div className="mobile-alert-list">{alerts.map((a,i)=><article className="mobile-alert-card" key={i}><div className={"alert-game-icon "+a.kind}>{a.emoji}</div><div className="mobile-alert-copy"><div className="alert-topline"><span>{a.game}</span>{i===0?<b className="new-label">NUEVO</b>:<time>{a.time}</time>}</div><h3>{a.title}</h3>{i!==3&&<p>{a.detail}</p>}{i===3&&<time>{a.time}</time>}{i===0&&<time>{a.time}</time>}</div></article>)}</div>
-        <nav className="mobile-bottom-nav">
-          <button className={mobileSection==="Inicio"?"active":""} onClick={()=>setMobileSection("Inicio")}><House/><span>Inicio</span></button>
-          <button className={mobileSection==="Siguiendo"?"active":""} onClick={()=>setMobileSection("Siguiendo")}><Heart/><span>Siguiendo</span></button>
-          <button className={mobileSection==="Alertas"?"active":""} onClick={()=>setMobileSection("Alertas")}><Bell/><span>Alertas</span></button>
-          <button className={mobileSection==="Perfil"?"active":""} onClick={()=>setMobileSection("Perfil")}><CircleUserRound/><span>Perfil</span></button>
-        </nav>
-      </section>
-      <footer className="desktop-footer"><span>ROBLOX UPDATES</span><span>Información y avisos de experiencias · Fuentes verificadas</span></footer>
-    </main>
-  );
+    <section className="portal-section" id="games">
+      <div className="section-top"><div><div className="eyebrow">EXPLORAR EXPERIENCIAS</div><h2>{query ? `Resultados para “${query}”` : "Juegos populares"}</h2><p>Información básica consultada desde Roblox.</p></div><button className="refresh-button" onClick={()=>loadGames(query.trim())}><RefreshCw size={15}/> Actualizar</button></div>
+      {error && <div className="inline-error">{error}</div>}
+      {loading ? <div className="loading-state">Consultando experiencias de Roblox…</div> : games.length ? <div className="game-grid">{games.map((game)=><Link href={`/game/${game.id}`} className="game-card" key={game.id}><div className="game-art"><Gamepad2 size={35}/><span>EXPERIENCIA</span></div><div className="game-card-body"><h3>{game.name}</h3><p>Por {game.creator}</p><div className="game-card-stats"><span><i/> {game.playing.toLocaleString("es")} jugando</span><span>{game.visits.toLocaleString("es")} visitas</span></div><div className="card-open">Ver ficha <ChevronRight size={15}/></div></div></Link>)}</div> : <div className="empty-state">{query ? "No encontramos resultados. Prueba otro nombre." : "No se pudieron cargar las experiencias. Inténtalo de nuevo."}</div>}
+    </section>
+
+    <section className="portal-section news-section" id="news"><div className="section-top"><div><div className="eyebrow">DESDE FUENTES OFICIALES</div><h2>Novedades de Roblox</h2><p>Anuncios y lanzamientos del Developer Forum oficial.</p></div><a className="plain-link" href="https://devforum.roblox.com/c/updates/announcements/36" target="_blank" rel="noreferrer">Abrir DevForum <ExternalLink size={14}/></a></div>
+      {news.length ? <div className="news-grid">{news.slice(0,6).map(item=><article className="official-news-card" key={item.id}><span className="news-kind">{item.category}</span><h3>{item.title}</h3><p>{item.excerpt || "Consulta la publicación original para ver los detalles."}</p><div className="news-card-foot"><span>{item.source}</span><a href={item.url} target="_blank" rel="noreferrer">Fuente <ArrowUpRight size={14}/></a></div></article>)}</div> : <div className="news-empty">Las noticias oficiales aparecerán aquí cuando el feed esté disponible. <a href="https://devforum.roblox.com/c/updates/announcements/36" target="_blank" rel="noreferrer">Consultar el foro oficial <ExternalLink size={13}/></a></div>}
+    </section>
+
+    <section className="integrity-strip" id="about"><ShieldCheck size={22}/><div><strong>Sin noticias inventadas ni códigos falsos.</strong><p>Mostramos el origen de la información. Los anuncios de cada experiencia se incorporarán cuando exista una fuente pública y verificable.</p></div></section>
+    <footer className="portal-footer"><Link href="/" className="portal-brand"><span className="brand-symbol"><Gamepad2 size={18}/></span><span>ROBLOX<span>NEWS</span></span></Link><span>Proyecto independiente · No afiliado a Roblox Corporation.</span><span>© {new Date().getFullYear()} RobloxNews</span></footer>
+  </main>;
 }
