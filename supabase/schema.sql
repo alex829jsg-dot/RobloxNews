@@ -44,6 +44,7 @@ create policy "Published articles are readable by everyone"
 -- news_sources has no public policies: source management is server-only.
 -- All writes and source management use the server-side service role key.
 grant select on public.articles to anon, authenticated;
+grant select, insert, update, delete on public.articles, public.news_sources to service_role;
 
 insert into public.news_sources (name, feed_url, category, game_name, game_slug, trusted, active)
 values
@@ -87,3 +88,4 @@ create policy "Published game updates are public" on public.game_updates for sel
 drop policy if exists "Published game codes are public" on public.game_codes;
 create policy "Published game codes are public" on public.game_codes for select to anon, authenticated using (status = 'published' and verified = true);
 grant select on public.game_updates, public.game_codes to anon, authenticated;
+grant select, insert, update, delete on public.game_updates, public.game_codes to service_role;
