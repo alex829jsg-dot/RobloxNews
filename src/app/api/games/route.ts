@@ -1,0 +1,35 @@
+import { NextResponse } from "next/server";
+import { FEATURED_UNIVERSES, normalizeRobloxGame } from "@/lib/roblox";
+
+export const revalidate = 300;
+
+async function getDetails(ids: number[]) {
+  const response = await fetch(`https://games.roblox.com/v1/games?universeIds=${ids.join(",")}`, {
+    next: { revalidate: 300 },
+    headers: { "User-Agent": "RobloxNews/1.0" }
+  });
+  if (!response.ok) throw new Error(`Roblox games API returned ${response.status}`);
+  const json = await response.json();
+  return Array.isArray(json.data) ? json.data.map(normalizeRobloxGame) : [];
+}
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const query = searchParams.get("q")?.trim();
+  try {
+    if (query) {
+      const url = new URL("https://games.roblox.com/v1/games/list");
+      url.searchParams.set("model.keyword", query.slice(0, 80));
+      url.searchParams.set("model.maxRows", "24");
+      const response = await fetch(url, { next: { revalidate: 120 }, headers: { "User-Agent": "RobloxNews/1.0" } });
+      if (!response.ok) return NextResponse.json({ games: [], source: "Roblox", error: "La búsqueda de Roblox no está disponible ahora." }, { status: 502 });
+      const json = await response.json();
+      const rows = Array.isArray(json.games) ? json.games : Array.isArray(json.data) ? json.data : [];
+      return NextResponse.json({ games: rows.map(normalizeRobloxGame).filter((game: {id:number}) => game.id), source: "Roblox" });
+    }
+    const games = await getDetails(FEATURED_UNIVERSES.map((game) => game.id));
+    return NextResponse.json({ games, source: "Roblox" });
+  } catch (error) {
+    return NextResponse.json({ games: [], source: "Roblox", error: error instanceof Error ? error.message : "No se pudieron cargar las experiencias." }, { status: 502 });
+  }
+}
