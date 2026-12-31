@@ -23,7 +23,7 @@ export const FEATURED_UNIVERSES = [
 ] as const;
 
 export function normalizeRobloxGame(raw: any): RobloxGame {
-  const id = Number(raw.id ?? raw.universeId ?? raw.rootPlaceId ?? 0);
+  const id = Number(raw.universeId ?? raw.id ?? raw.rootPlaceId ?? raw.placeId ?? 0);
   return {
     id,
     name: String(raw.name ?? "Experiencia de Roblox"),
