@@ -50,3 +50,40 @@ values
   ('Roblox DevForum · Announcements', 'https://devforum.roblox.com/c/updates/announcements/36.rss', 'announcement', 'Roblox', 'roblox', true, true),
   ('Roblox DevForum · Releases', 'https://devforum.roblox.com/c/updates/releases/14.rss', 'update', 'Roblox', 'roblox', true, true)
 on conflict (feed_url) do nothing;
+
+
+create table if not exists public.game_updates (
+  id uuid primary key default gen_random_uuid(),
+  universe_id bigint not null,
+  game_name text not null,
+  title text not null,
+  summary text not null default '',
+  source_url text not null unique,
+  published_at timestamptz not null default now(),
+  verified boolean not null default false,
+  status text not null default 'draft' check (status in ('draft','published','rejected')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.game_codes (
+  id uuid primary key default gen_random_uuid(),
+  universe_id bigint not null,
+  game_name text not null,
+  code text not null,
+  reward text not null default '',
+  expires_at timestamptz,
+  source_url text not null unique,
+  verified boolean not null default false,
+  status text not null default 'draft' check (status in ('draft','published','rejected')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists game_updates_universe_idx on public.game_updates (universe_id, published_at desc);
+create index if not exists game_codes_universe_idx on public.game_codes (universe_id, created_at desc);
+alter table public.game_updates enable row level security;
+alter table public.game_codes enable row level security;
+drop policy if exists "Published game updates are public" on public.game_updates;
+create policy "Published game updates are public" on public.game_updates for select to anon, authenticated using (status = 'published' and verified = true);
+drop policy if exists "Published game codes are public" on public.game_codes;
+create policy "Published game codes are public" on public.game_codes for select to anon, authenticated using (status = 'published' and verified = true);
+grant select on public.game_updates, public.game_codes to anon, authenticated;
