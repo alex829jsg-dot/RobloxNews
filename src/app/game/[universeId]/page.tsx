@@ -1,20 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Gamepad2, Heart, Users, Eye, Bell, CheckCircle2 } from "lucide-react";
 import type { RobloxGame } from "@/lib/roblox";
 
-export default function GamePage({ params }: { params: { universeId: string } }) {
+export default function GamePage({ params }: { params: Promise<{ universeId: string }> }) {
+  const { universeId } = use(params);
   const [game, setGame] = useState<RobloxGame | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetch(`/api/games/${params.universeId}`).then(async (r) => {
+    fetch(`/api/games/${universeId}`).then(async (r) => {
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "No se pudo cargar el juego.");
       setGame(data.game);
     }).catch((e) => setError(e.message));
-  }, [params.universeId]);
+  }, [universeId]);
 
   return <main className="detail-shell">
     <header className="detail-top"><Link href="/" className="back-link"><ArrowLeft size={18}/> RobloxNews</Link><span>FICHA DE EXPERIENCIA</span></header>
