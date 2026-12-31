@@ -33,6 +33,6 @@ export function normalizeRobloxGame(raw: any): RobloxGame {
     favoritedCount: Number(raw.favoritedCount ?? raw.favorites ?? 0),
     imageUrl: typeof raw.thumbnailUrl === "string" ? raw.thumbnailUrl : null,
     description: String(raw.description ?? ""),
-    url: id ? `https://www.roblox.com/games/${id}` : "https://www.roblox.com/discover"
+    url: raw.rootPlaceId ? `https://www.roblox.com/games/${raw.rootPlaceId}` : id ? `https://www.roblox.com/games/${id}` : "https://www.roblox.com/discover"
   };
 }
