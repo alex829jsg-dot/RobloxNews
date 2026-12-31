@@ -11,7 +11,6 @@ export type RobloxGame = {
 };
 
 export const FEATURED_UNIVERSES = [
-  { id: 920587237, name: "Adopt Me!" },
   { id: 994732206, name: "Blox Fruits" },
   { id: 4924922222, name: "Brookhaven RP" },
   { id: 7436755782, name: "Grow a Garden" },
