@@ -50,7 +50,9 @@ export async function ingestTrustedFeeds() {
   let inserted = 0;
   const errors: string[] = [];
 
-  for (const source of NEWS_SOURCES.filter((item) => item.trusted)) {
+  const { data: storedSources } = await supabase.from("news_sources").select("name,feed_url,category,game_name,game_slug,trusted,active").eq("active", true);
+  const sources = storedSources?.length ? storedSources.map((row) => ({ name: row.name, feedUrl: row.feed_url, category: row.category, gameName: row.game_name, gameSlug: row.game_slug, trusted: row.trusted })) : NEWS_SOURCES;
+  for (const source of sources) {
     try {
       const feed = await parser.parseURL(source.feedUrl);
       for (const item of feed.items.slice(0, 30)) {
@@ -69,7 +71,7 @@ export async function ingestTrustedFeeds() {
           game_name: source.gameName,
           game_slug: source.gameSlug,
           verified: true,
-          status: "published"
+          status: source.trusted ? "published" : "draft"
         }, { onConflict: "source_url", ignoreDuplicates: true });
         if (!error) inserted++;
         else errors.push(error.message);
@@ -78,5 +80,5 @@ export async function ingestTrustedFeeds() {
       errors.push(`${source.name}: ${error instanceof Error ? error.message : "error desconocido"}`);
     }
   }
-  return { inserted, errors };
+  return { inserted, errors, sourcesChecked: sources.length };
 }
