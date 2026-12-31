@@ -43,6 +43,9 @@ export default function NotificationToggle() {
     }
     const permission = await Notification.requestPermission();
     const active = permission === "granted";
+    if (active) {
+      try { const response = await fetch("/api/news", { cache: "no-store" }); const data = await response.json(); localStorage.setItem("rn-seen-news", JSON.stringify((data.news || []).map((item: Item) => item.id).filter(Boolean))); } catch { /* The next poll will retry. */ }
+    }
     setEnabled(active);
     localStorage.setItem("rn-notifications", active ? "on" : "off");
     if (active) new Notification("RobloxNews", { body: "Recibirás avisos cuando detectemos nuevas noticias oficiales." });
